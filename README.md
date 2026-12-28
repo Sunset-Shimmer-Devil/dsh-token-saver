@@ -300,9 +300,9 @@ node scripts/patch-codebuddy-autologout.mjs
 - Qoder CLI：`--list-models`、`--tools ""` 文本回答、`--tools "Read,Glob,Grep"` 只读工作区读文件都成功；自动路由 `general` 在 WorkBuddy 未登录时落到 Qoder/Qwen4-Max，实测成功（约 2.4 秒，报告 0.78 credits）。
 - Qoder workspace 范围：读取临时目录的 `note.txt` 并原样返回，成功（4.1 秒，1.93 credits）。
 - WorkBuddy：已安装官方 CodeBuddy CLI 2.192.0，完成 Chinese Site 微信扫码登录；`hy4std` 真实调用在关闭登录 TUI 前后均成功。注意：当前个人免费账号仅 `hy4std` 可用；CLI 2.192.0 有跨站 401 自动登出 Bug，已用 `scripts/patch-codebuddy-autologout.mjs` 在本机 patch，详见「已知上游问题」一节。
-- Desktop profile：插件依赖与 `dsh.profile.bundles` 已包含并启用 `dsh-token-saver`。从 0.1.0 升级到 0.2.0 后需要**重启 DSH Desktop**，让 Host 模块重新加载；仅刷新页面不足以加载新的 Extra high 逻辑。
+- Desktop profile：插件依赖与 `dsh.profile.bundles` 已包含并启用 `dsh-token-saver`。本机已把安装目录中的文件更新到 0.2.1，**需要重启 DSH Desktop** 让 Host 模块重新加载；仅刷新页面不足以加载新的 Extra high 逻辑。
 - DSH headless 真实运行（2026-12-28）：默认模型选择设为 `deepseek-official/deepseek-flash` + `extra-high`。探针插件读取 `ctx.llm.resolveModelInfo` 得到 `["off","low","high","extra-high","max"]`，`resolveCallConfig` 对 Extra high 返回映射后的 `max`；DeepSeek 真实请求成功返回 `TS_EXTRA_OK`。
-- 之前版本的 worker 端到端：Qoder 工具调用、本地模型和 WorkBuddy 失败回退均已测过；0.2.0 只改动了触发档位与档位注入，worker 路由代码未变。
+- WorkBuddy 的 CodeBuddy JSON 事件数组解析、`hy4std` 默认路由和登录 TUI 关闭后的调用均已实测通过；0.2.1 还包含 CodeBuddy CLI 2.192.0 的本地 401 workaround。
 
 未验证/限制：Qoder/WorkBuddy 的免费额度长期策略、不同 macOS/DSH 版本的 CLI 参数兼容性、以及外部 CLI 自带插件/MCP 的行为。使用前请以 `token_saver_models` / `/token-saver status` 的实时状态为准。
 
