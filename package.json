@@ -1,0 +1,51 @@
+{
+  "name": "dsh-token-saver",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Extra high 模式：在 High 与 Max 之间加入独立的 Extra high 档位，并把耗 token 的自包含任务交给本地 Ollama、WorkBuddy 免费模型和 Qoder CN 每日积分，按模型擅长自动路由的只读委派插件。",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.2.0-0 <0.3.0-0",
+    "@deepseek-ai/schemastery": ">=3.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check index.js && node --check lib/config.js && node --check lib/trigger.js && node --check lib/files.js && node --check lib/prompt.js && node --check lib/cli.js && node --check lib/backends.js && node --check lib/extra-high.js && node --check lib/engine.js"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "token-saving",
+    "ollama",
+    "qoder",
+    "workbuddy",
+    "delegation"
+  ]
+}

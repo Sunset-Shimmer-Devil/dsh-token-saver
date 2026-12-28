@@ -1,0 +1,10 @@
+# dsh-token-saver bundle: one host plugin row.
+# The token_saver_run / token_saver_models tools are only visible to model
+# steps whose reasoning effort (and optional model glob) matches
+# triggerEfforts / triggerModels; the prompt guidance is added per agent only
+# while that condition holds. In high mode the plugin routes read-only
+# offload work to local Ollama, WorkBuddy/CodeBuddy free models, or Qoder CN.
+- insert:
+    - id: token-saver
+      name: dsh-token-saver
+      config: {}

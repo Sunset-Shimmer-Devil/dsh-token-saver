@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Extra high token saver",
+    "description": "Adds an Extra high reasoning level between High and Max in the model selector. In Extra high, token-heavy self-contained work is offloaded to cheaper workers: local Ollama, free WorkBuddy models (one-time official CodeBuddy CLI login), or Qoder CN daily-credit models, with automatic routing by task type and model strengths. DeepSeek and similar providers map Extra high to max upstream by default (extraHigh.mapTo is configurable). Workers are read-only and never edit files. Adds token_saver_run, token_saver_models and the /token-saver command. Only Extra high adds tools and prompt text; High and Max stay unchanged. Trigger efforts/models, providers and the upstream mapping are configurable. WorkBuddy and Qoder send tasks and attached file content to their cloud models; never send secrets. Workspace-scope research lets qoder/workbuddy read the session working directory."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Extra high 模式省 Token",
+    "description": "把省 token 功能做成模型选择器里 High 与 Max 之间的独立档位“Extra high”：选中后使用该档位，把耗 token 的自包含任务交给便宜 worker——本地 Ollama、WorkBuddy 免费模型（需官方 CodeBuddy CLI 登录一次）或 Qoder CN 每日积分，并按任务类型/模型擅长自动路由。DeepSeek 等提供方上游默认发送 max，可用 extraHigh.mapTo 改成 high 等。只读委派，不会修改文件；提供 token_saver_run、token_saver_models 和 /token-saver 命令。仅 Extra high 档位添加工具与提示词，High/Max 保持原样；触发档位、模型、提供方和上游映射均可配置。WorkBuddy/Qoder 会把任务与文件内容发到云端，不要发送密钥；workspace 调研会允许 worker 读取会话工作目录。"
+  }
+}

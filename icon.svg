@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="tsFeather" x1="9" y1="30" x2="28" y2="7" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0E7C86"/>
+      <stop offset="1" stop-color="#23B8A5"/>
+    </linearGradient>
+    <mask id="tsFeatherCut" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#FFFFFF"/>
+      <path d="M8.8 28.2C13.6 22.8 19 16.8 25.7 10.6" stroke="#000000" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M14.7 20.4L21.1 21.4M17.6 16.2L23.8 17.1M20.1 12.3L25.8 13" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <path d="M7.5 28.5C9.5 17.5 17 9.5 28.5 7.5C27.5 19 20.5 26.5 12.5 29.2C11.2 29.7 10.1 29.8 9.2 29.7C8.3 29.6 7.7 29.2 7.5 28.5Z" fill="url(#tsFeather)" mask="url(#tsFeatherCut)"/>
+  <path d="M7 29.6C6.6 30.4 6.3 31.2 6.1 32" stroke="#0E7C86" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="28.6" cy="27.6" r="1.7" fill="#E9A23B"/>
+</svg>
