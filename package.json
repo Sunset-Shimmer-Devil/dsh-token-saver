@@ -1,6 +1,6 @@
 {
   "name": "dsh-token-saver",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Extra high 模式：在 High 与 Max 之间加入独立的 Extra high 档位，并把耗 token 的自包含任务交给本地 Ollama、WorkBuddy 免费模型和 Qoder CN 每日积分，按模型擅长自动路由的只读委派插件。",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "scripts"
   ],
   "dsh": {
     "bundle": {

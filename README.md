@@ -3,7 +3,7 @@
 在 DSH 模型选择器的 **High 与 Max 之间**加入一个独立档位 **Extra high**。选中它后，把耗 token、又不必由主模型亲自读完或写完的自包含任务，交给更便宜的 worker 完成：
 
 - **本机 Ollama**：qwen3.5:4b-local、deepseek-r1:8b-local（免费、数据不发到云端）。
-- **WorkBuddy 免费模型**：hy3、deepseek-v4.1-flash，通过腾讯官方 **CodeBuddy CLI** 登录后使用，需要一次性 `/login`。
+- **WorkBuddy 免费模型**：hy4std（2026-12-28 在官方 CodeBuddy CLI 2.192.0 + personal_free_user 实测可用、total_cost_usd=0），通过腾讯官方 **CodeBuddy CLI** 登录后使用，需要一次性 `/login`。
 - **Qoder CN**：Qwen4-Max、Qwen3.8-Max 等，使用 Qoder CN 的每日积分。
 
 插件会根据任务类型和模型擅长自动路由；你也可以显式指定 `backend` / `model`。所有 worker 都被配置为**只读**：不会替主模型改文件、跑删除命令或提交代码。代码修改请继续使用 `cheapag` 等专门的改代码流程。
@@ -92,15 +92,15 @@ Off → Low → High → Extra high → Max
 
 | kind | 默认顺序 |
 |---|---|
-| `summarize` / `extract` | local/qwen3.5:4b-local → workbuddy/deepseek-v4.1-flash → qoder/Qwen3.8-Flash |
+| `summarize` / `extract` | local/qwen3.5:4b-local → workbuddy/hy4std → qoder/Qwen3.8-Flash |
 | `translate` / `classify` / `rewrite` | local/qwen3.5:4b-local → workbuddy 或 qoder |
-| `write` | workbuddy/hy3 → qoder/Qwen3.8-Max → local/qwen3.5:4b-local |
-| `general` | workbuddy/hy3 → qoder/Qwen4-Max → local/qwen3.5:4b-local |
-| `code` | qoder/Qwen4-Max → workbuddy/hy3 |
-| `research` | qoder/Qwen4-Max → workbuddy/hy3 |
-| `reason` | qoder/Qwen3.8-Max → workbuddy/deepseek-v4.1-flash → local/deepseek-r1:8b-local |
+| `write` | workbuddy/hy4std → qoder/Qwen3.8-Max → local/qwen3.5:4b-local |
+| `general` | workbuddy/hy4std → qoder/Qwen4-Max → local/qwen3.5:4b-local |
+| `code` | qoder/Qwen4-Max → workbuddy/hy4std |
+| `research` | qoder/Qwen4-Max → workbuddy/hy4std |
+| `reason` | qoder/Qwen3.8-Max → workbuddy/hy4std → local/deepseek-r1:8b-local |
 
-- 拆短文本的工作优先给本地模型；通用/长文给 WorkBuddy 的免费模型（deepseek-v4.1-flash 的配置上限更高）；代码和较难推理给 Qoder 的每日积分模型。
+- 拆短文本的工作优先给本地模型；通用/长文给 WorkBuddy 的免费模型 hy4std；代码和较难推理给 Qoder 的每日积分模型。
 - 输入超过某模型的 `maxInputChars` 会自动跳过该模型，例如很长的文件不会强行塞给本地 4B 模型。
 - 模型清单、擅长标签、字符上限和路由都可在配置里改。上表是默认值，不是写死的。
 
@@ -190,13 +190,41 @@ codebuddy
 验证：
 
 ```bash
-echo 'Reply with exactly: OK' | codebuddy -p --model hy3 \
+echo 'Reply with exactly: OK' | codebuddy -p --model hy4std \
   --output-format json --permission-mode dontAsk --no-session-persistence --tools ""
 ```
 
 本插件对 WorkBuddy 的调用参数与上面一致；`attached` 禁用工具，`workspace` 只允许 Read/Glob/Grep。插件只会用到 CLI 本身，不修改 WorkBuddy App 的任何文件。
 
-免费型号/额度是腾讯的运营策略：截至 2026-12-28，官方 CLI 的产品目录里 `hy3`、`deepseek-v4.1-flash` 标为 `x0.00 credits`，`hy4` 标为 `x0.29 credits`；插件默认只配置免费的两项。请以 `codebuddy` 和 `token_saver_models` 的实时结果为准。模型/额度变化时在 `workbuddy.models` 或 `routes` 里调整即可。
+免费型号/权限是腾讯的运营策略，也会随账号类型与 CLI 版本变化。2026-12-28 在本机官方 CLI 2.192.0 + `personal_free_user` 上实测：
+
+- `hy4std`：成功，`total_cost_usd: 0`，结果 `TS_WB_OK`；
+- `hy3`：400 `not allowed for user type [personal_free_user]`；
+- `deepseek-v4.1-flash`、`hy4.1-flash`、`qwen4-max`、`minimax-m3.1-flash`：401 `Authentication required`。CodeBuddy CLI 2.192.0 的 FetchInterceptor 会把符合条件的 401 当成会话失效并执行 logout；下面的本地补丁会禁用这一自动登出行为。即使打了补丁，也不要把这些 model id 放进默认路由。
+- 因此本插件默认只配置 `hy4std`，默认路由中的 WorkBuddy 也都指向它；其他模型待对应账号有权限后再加入 `workbuddy.models` / `routes`。请以 `codebuddy` 和 `token_saver_models` 的实时结果为准。
+
+#### 已知上游问题：CodeBuddy CLI 2.192.0 的跨站 401 自动登出
+
+2026-12-25 起，国内个人账号用 **Chinese Site** 登录 CodeBuddy CLI 后，CLI 会因以下链路反复掉登录：
+
+1. 登录 session 的 domain 是 `www.codebuddy.cn`，而 CLI 的产品 endpoint 是 `https://copilot.tencent.com`；
+2. token 刷新请求被 pin 到 `www.codebuddy.cn`，却被 CLI 的 endpoint 校验判为 `session site mismatch`，刷新失败；
+3. `/v3/config` 或 auth heartbeat 等接口返回 401 时，CLI 内置的 FetchInterceptor 调用 `logout`，并撤销服务器端会话；下一次请求就持续 401。
+
+这是工单中已记录的上游问题：[#2439](https://cnb.cool/codebuddy/codebuddy-code/-/issues/2439)、[#2445](https://cnb.cool/codebuddy/codebuddy-code/-/issues/2445)、[#2447](https://cnb.cool/codebuddy/codebuddy-code/-/issues/2447)。
+
+本仓库带一个最小的本地 workaround，在 2.192.0 的 CLI 上把自动登出改为默认关闭（除非设置 `CODEBUDDY_ENABLE_AUTH_AUTO_LOGOUT=1`）：
+
+```bash
+node scripts/patch-codebuddy-autologout.mjs
+# 默认包路径：~/.local/share/dsh-token-saver/codebuddy/node_modules/@tencent-ai/codebuddy-code
+# 也可传入其他 CodeBuddy CLI 包目录
+```
+
+- 脚本只替换 `dist/codebuddy.js` / `dist/codebuddy-headless.js` 中的 FetchInterceptor 判断；原文件保留为 `*.orig`。
+- 它不会修复跨站刷新本身；access token 真过期或服务器拒绝时，仍需重新 `/login`。补丁的作用是避免“无关接口的 401”触发服务器会话被撤销。
+- 需要恢复上游原行为时设置 `CODEBUDDY_ENABLE_AUTH_AUTO_LOGOUT=1`；重新安装或升级 CodeBuddy CLI 后重跑脚本。
+- 本机 CLI 已打过补丁，登录 TUI 和插件的 headless 调用都用这个安装。
 
 如果暂时不想装或登录 CodeBuddy CLI，可以把 WorkBuddy 禁用：
 
@@ -209,7 +237,7 @@ echo 'Reply with exactly: OK' | codebuddy -p --model hy3 \
 
 默认路由下的 `general` / `write` / `summarize` 会自动落到 Qoder 或本地模型；失败提示里会带一次安装/登录说明。
 
-本机（做这个插件的 Mac）已经安装了官方 CLI 2.192.0 到 `~/.local/share/dsh-token-saver/codebuddy/`，并把可执行文件链接到 `~/.local/bin/codebuddy`。CodeBuddy CLI 的登录页要求微信扫码；登录完成后运行 `/token-saver refresh` 即可让 WorkBuddy 路由生效。
+本机（做这个插件的 Mac）已经安装了官方 CLI 2.192.0 到 `~/.local/share/dsh-token-saver/codebuddy/`，并把可执行文件链接到 `~/.local/bin/codebuddy`。已通过 **Chinese Site + 微信扫码** 完成登录，并用 `hy4std` 做了真实插件调用验证（两次成功；关闭登录 TUI 后再次调用也成功）。CodeBuddy CLI 2.192.0 的跨站 401 自动登出问题已按上文脚本本地修补。登录态文件不在仓库里；换机器或重新安装 CLI 后仍需自己登录并打补丁。
 
 ## 配置示例
 
@@ -229,11 +257,11 @@ echo 'Reply with exactly: OK' | codebuddy -p --model hy3 \
     allowOutsideRoot: false
     allowSensitiveFiles: false
     routes:
-      - { kind: general, backend: workbuddy, model: hy3 }
+      - { kind: general, backend: workbuddy, model: hy4std }
       - { kind: general, backend: qoder, model: Qwen4-Max }
       - { kind: code, backend: qoder, model: Qwen4-Max }
       - { kind: summarize, backend: local, model: qwen3.5:4b-local }
-      - { kind: summarize, backend: workbuddy, model: deepseek-v4.1-flash }
+      - { kind: summarize, backend: workbuddy, model: hy4std }
     qoder:
       readOnlyTools: "Read,Glob,Grep"
     workbuddy:
@@ -253,11 +281,11 @@ echo 'Reply with exactly: OK' | codebuddy -p --model hy3 \
 - **不会自动修改代码/文件**；没有后台任务、定时任务或常驻进程。
 - **配置的 `allowOutsideRoot` / `allowSensitiveFiles`** 会放宽安全边界，只在明确需要时开启。
 - **退出/卸载**：Plugin Manager 关闭或卸载本插件后，工具、提示词和命令随之消失；不留下后台进程或文件（WorkBuddy/Qoder 自己的会话文件和 CLI 缓存由它们自己管理；插件调用时使用 `--no-session-persistence`）。已安装的官方 CodeBuddy CLI 不会被卸载。
-- **不是 DSH 官方插件**；Qoder CN、WorkBuddy/CodeBuddy 和 Ollama 是各自公司的产品/工具，其登录方式、免费额度、接口和条款随时可能变化。本插件不绕过它们的登录，也不修改其安装包。
+- **不是 DSH 官方插件**；Qoder CN、WorkBuddy/CodeBuddy 和 Ollama 是各自公司的产品/工具，其登录方式、免费额度、接口和条款随时可能变化。本插件不绕过它们的登录；运行时也不会修改其安装包。`scripts/patch-codebuddy-autologout.mjs` 是单独列出的本地 workaround，需要你显式运行，且保留 `*.orig` 备份。
 
 ## 测试与验证记录
 
-插件自带 39 个单元测试（`node --test`）：
+插件自带 40 个单元测试（`node --test`）：
 
 - 触发条件（Extra high、default、通配、禁用）；
 - Extra high 档位插入顺序、上游映射、幂等与还原；
@@ -271,7 +299,7 @@ echo 'Reply with exactly: OK' | codebuddy -p --model hy3 \
 - `runLocal` + Ollama qwen3.5:4b-local：实测一条 “Reply with exactly: OK” 约 72 秒，成功；输出 `[token-saver] local/qwen3.5:4b-local · 71.6s`。
 - Qoder CLI：`--list-models`、`--tools ""` 文本回答、`--tools "Read,Glob,Grep"` 只读工作区读文件都成功；自动路由 `general` 在 WorkBuddy 未登录时落到 Qoder/Qwen4-Max，实测成功（约 2.4 秒，报告 0.78 credits）。
 - Qoder workspace 范围：读取临时目录的 `note.txt` 并原样返回，成功（4.1 秒，1.93 credits）。
-- WorkBuddy：已安装官方 CodeBuddy CLI 2.192.0；未登录时正确识别为 `auth` 失败并返回一次性登录提示。登录流程已启动，但微信扫码授权尚未完成；授权后需要再运行一次真实请求验证。
+- WorkBuddy：已安装官方 CodeBuddy CLI 2.192.0，完成 Chinese Site 微信扫码登录；`hy4std` 真实调用在关闭登录 TUI 前后均成功。注意：当前个人免费账号仅 `hy4std` 可用；CLI 2.192.0 有跨站 401 自动登出 Bug，已用 `scripts/patch-codebuddy-autologout.mjs` 在本机 patch，详见「已知上游问题」一节。
 - Desktop profile：插件依赖与 `dsh.profile.bundles` 已包含并启用 `dsh-token-saver`。从 0.1.0 升级到 0.2.0 后需要**重启 DSH Desktop**，让 Host 模块重新加载；仅刷新页面不足以加载新的 Extra high 逻辑。
 - DSH headless 真实运行（2026-12-28）：默认模型选择设为 `deepseek-official/deepseek-flash` + `extra-high`。探针插件读取 `ctx.llm.resolveModelInfo` 得到 `["off","low","high","extra-high","max"]`，`resolveCallConfig` 对 Extra high 返回映射后的 `max`；DeepSeek 真实请求成功返回 `TS_EXTRA_OK`。
 - 之前版本的 worker 端到端：Qoder 工具调用、本地模型和 WorkBuddy 失败回退均已测过；0.2.0 只改动了触发档位与档位注入，worker 路由代码未变。

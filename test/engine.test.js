@@ -225,7 +225,7 @@ test('WorkBuddy auth failure falls through to Qoder and is cached', async () => 
   const runtime = createRuntime()
   const config = makeConfig({
     routes: [
-      { kind: 'general', backend: 'workbuddy', model: 'hy3' },
+      { kind: 'general', backend: 'workbuddy', model: 'hy4std' },
       { kind: 'general', backend: 'qoder', model: 'Qwen4-Max' },
     ],
   })

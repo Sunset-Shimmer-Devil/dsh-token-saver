@@ -79,14 +79,14 @@ test('model lookup is case-insensitive and defaults work', () => {
   const config = normalizeConfig({})
   assert.equal(getDefaultModel(config, 'local'), 'qwen3.5:4b-local')
   assert.equal(getModelConfig(config, 'qoder', 'qwen4-max')?.id, 'Qwen4-Max')
-  assert.equal(getModelConfig(config, 'workbuddy', 'HY3')?.id, 'hy3')
+  assert.equal(getModelConfig(config, 'workbuddy', 'HY4STD')?.id, 'hy4std')
   assert.equal(sameModelId('Qwen4-Max', 'qwen4-max'), true)
   assert.equal(getModelConfig(config, 'local', 'unknown'), undefined)
 })
 
 test('maxInputChars uses enabled backends only', () => {
   const defaults = normalizeConfig({})
-  assert.equal(maxInputChars(defaults), 200000)
+  assert.equal(maxInputChars(defaults), 120000)
   const localOnly = normalizeConfig({
     qoder: { enabled: false },
     workbuddy: { enabled: false },

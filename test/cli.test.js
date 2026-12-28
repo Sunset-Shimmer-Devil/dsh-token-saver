@@ -24,6 +24,26 @@ test('parses a result line after noisy stdout', () => {
   assert.equal(parsed.result, 'final')
 })
 
+test('parses a CodeBuddy 2.192 JSON event array', () => {
+  const parsed = parseAgentResult(JSON.stringify([
+    { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'Reply with exactly: OK' }] },
+    { type: 'reasoning', content: [], rawContent: [{ type: 'reasoning_text', text: 'thinking' }] },
+    { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'OK' }] },
+    {
+      type: 'result',
+      subtype: 'success',
+      is_error: false,
+      result: 'OK',
+      duration_ms: 2218,
+      total_cost_usd: 0,
+    },
+  ]), '')
+  assert.equal(parsed.parsed, true)
+  assert.equal(parsed.ok, true)
+  assert.equal(parsed.result, 'OK')
+  assert.equal(parsed.durationMs, 2218)
+})
+
 test('reports JSON error envelopes', () => {
   const parsed = parseAgentResult(
     '{"type":"result","subtype":"error","is_error":true,"result":"Authentication required. Please use /login command"}',

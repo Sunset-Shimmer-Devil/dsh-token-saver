@@ -26,7 +26,7 @@ const GUIDANCE_SECTION = 'token-saver:guidance'
 const GUIDANCE = [
   'Extra high token saver is active (a DSH-only selector level inserted between High and Max): use token_saver_run for self-contained, token-heavy work that a cheaper worker can finish without your attention (long-file reading/summaries, extraction, translation, drafting, read-only repo research).',
   'Pass file paths in `files` instead of reading them into your context. The worker never sees this chat, so give it a complete task; keep planning, ambiguity resolution, risky decisions and final review yourself.',
-  'Omit backend to follow auto routing: local Ollama for short text work, free WorkBuddy models (hy3 / deepseek-v4.1-flash) for general or long text, and Qoder CN daily-credit models (Qwen4-Max etc.) for code and hard reasoning. For repo research, use scope="workspace" with qoder/workbuddy so the worker reads files itself.',
+  'Omit backend to follow auto routing: local Ollama for short text work, the free WorkBuddy model (hy4std) for general or long text, and Qoder CN daily-credit models (Qwen4-Max etc.) for code and hard reasoning. For repo research, use scope="workspace" with qoder/workbuddy so the worker reads files itself.',
   'Workers are read-only; never send secrets. If a worker reports missing setup, relay its hint once and use another route. Call token_saver_models only when you need the catalog or readiness.',
 ].join(' ')
 

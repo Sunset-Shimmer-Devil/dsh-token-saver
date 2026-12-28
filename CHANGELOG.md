@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-28
+
+- WorkBuddy/CodeBuddy CLI 2.192.0 升级为自动登出触发：默认只配置实测可用的 `hy4std`。
+- `parseAgentResult` 现在解析 CodeBuddy 2.192 的 JSON 事件数组，提取末尾 `type=result` 对象。
+- Added `scripts/patch-codebuddy-autologout.mjs`: local workaround for the CodeBuddy CLI cross-site 401 auto-logout bug (upstream issues #2439/#2445/#2447); restores `*.orig` backups.
+- README documents tested WorkBuddy model availability and the upstream bug workaround.
+
 ## 0.2.0 — 2026-12-28
 
 - Added **Extra high** as a DSH model-selector reasoning level inserted between High and Max for configured providers (`deepseek-official`, `deepseek-account`, `deepseek` by default).
